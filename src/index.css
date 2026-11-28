@@ -214,24 +214,23 @@ html.dark ::-webkit-scrollbar-thumb:hover {
   }
 }
 
-/* Fix link colors in dark mode */
-.dark a,
-.dark button {
+.dark a:not([class*="text-"]),
+.dark button:not([class*="text-"]):not([style*="color"]) {
   color: inherit;
 }
 
-.dark a:hover,
-.dark button:hover {
+.dark a:hover:not([class*="text-"]),
+.dark button:hover:not([class*="text-"]):not([style*="color"]) {
   color: inherit;
 }
 
-.dark a:visited,
-.dark button:visited {
+.dark a:visited:not([class*="text-"]),
+.dark button:visited:not([class*="text-"]):not([style*="color"]) {
   color: inherit;
 }
 
-.dark a:active,
-.dark button:active {
+.dark a:active:not([class*="text-"]),
+.dark button:active:not([class*="text-"]):not([style*="color"]) {
   color: inherit;
 }
 

@@ -177,7 +177,7 @@ export default function LiveRoom() {
 
   const [eventData, setEventData] = useState<any>(null)
   const [toastMsg, setToastMsg] = useState<string | null>(null)
-  const [isChatOpen, setIsChatOpen] = useState(true)
+  const [isChatOpen, setIsChatOpen] = useState(() => typeof window !== 'undefined' ? window.innerWidth >= 768 : true)
   const [showParticipantsTab, setShowParticipantsTab] = useState(false)
   const [newMessage, setNewMessage] = useState('')
   const [isFullscreen, setIsFullscreen] = useState(false)
@@ -1264,18 +1264,24 @@ export default function LiveRoom() {
               <Film size={15} />
             </button>
 
-            {/* Chat button desktop */}
+            {/* Chat button (Mobile + Desktop) */}
             <button
               onClick={() => {
                 setIsChatOpen(!isChatOpen)
                 if (!isChatOpen) setShowParticipantsTab(false)
               }}
-              className={`hidden md:flex px-3 py-1.5 rounded-xl text-xs font-bold items-center gap-1.5 transition-colors ${
-                isChatOpen && !showParticipantsTab ? 'bg-blue-600 text-white' : 'bg-white/10 text-white hover:bg-white/20'
+              className={`p-1.5 sm:px-3 sm:py-1.5 rounded-full sm:rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors relative ${
+                isChatOpen && !showParticipantsTab ? 'bg-[#FF6B00] text-white shadow-md' : 'bg-black/40 sm:bg-white/10 text-white hover:bg-white/20 border border-white/10'
               }`}
+              title="Discussion en direct"
             >
-              <MessageSquare size={14} />
-              <span>{t('pro.live.liveChat', 'Chat Live')}</span>
+              <MessageSquare size={15} />
+              <span className="hidden sm:inline">{t('pro.live.liveChat', 'Chat Live')}</span>
+              {chatMessages.length > 0 && !isChatOpen && (
+                <span className="sm:hidden absolute -top-1 -right-1 bg-[#FF6B00] text-white text-[9px] font-bold px-1 rounded-full">
+                  {chatMessages.length > 99 ? '99+' : chatMessages.length}
+                </span>
+              )}
             </button>
 
             {/* Participants */}
@@ -1325,30 +1331,40 @@ export default function LiveRoom() {
                 <button
                   onClick={handleActivateCamera}
                   disabled={isStartingCamera}
-                  className="w-full py-2.5 px-4 bg-white hover:bg-zinc-200 active:scale-[0.98] disabled:opacity-50 text-black rounded-xl text-xs font-semibold transition-all flex items-center justify-center gap-2 cursor-pointer shadow-sm"
+                  style={{ color: '#000000' }}
+                  className="w-full py-2.5 px-4 bg-white hover:bg-zinc-200 active:scale-[0.98] disabled:opacity-50 !text-black rounded-xl text-xs font-semibold transition-all flex items-center justify-center gap-2 cursor-pointer shadow-sm"
                 >
                   {isStartingCamera ? (
                     <>
-                      <Loader2 size={14} className="animate-spin text-black" />
-                      <span>Connexion matériel...</span>
+                      <Loader2 size={14} className="animate-spin !text-black" />
+                      <span className="!text-black">Connexion matériel...</span>
                     </>
                   ) : (
                     <>
-                      <Video size={14} />
-                      <span>{cameraPermissionBlocked ? "Réessayer l'autorisation" : "Activer la caméra et le micro"}</span>
+                      <Video size={14} className="!text-black" />
+                      <span className="!text-black">{cameraPermissionBlocked ? "Réessayer l'autorisation" : "Activer la caméra et le micro"}</span>
                     </>
                   )}
                 </button>
 
                 {cameraPermissionBlocked && (
-                  <div className="p-2.5 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-300 text-[11px] leading-relaxed text-left flex items-start gap-2 animate-in fade-in">
-                    <span className="text-zinc-400 shrink-0 text-xs">ℹ️</span>
-                    <div>
-                      <p className="font-semibold text-white text-xs">Accès requis</p>
-                      <p className="text-zinc-400 text-[10px] mt-0.5">
-                        Vérifiez les permissions de votre navigateur (icône à gauche du lien) pour autoriser la caméra et le micro, puis réessayez.
-                      </p>
+                  <div className="p-3 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-300 text-[11px] leading-relaxed text-left space-y-2 animate-in fade-in w-full">
+                    <div className="flex items-start gap-2">
+                      <span className="text-zinc-400 shrink-0 text-xs">ℹ️</span>
+                      <div>
+                        <p className="font-semibold text-white text-xs">Accès requis</p>
+                        <p className="text-zinc-400 text-[10px] mt-0.5">
+                          Sur mobile : appuyez sur l'icône de paramètres ou cadenas 🔒 à gauche du lien (URL) pour autoriser la <b>Caméra</b> et le <b>Microphone</b>.
+                        </p>
+                      </div>
                     </div>
+                    <button
+                      type="button"
+                      onClick={() => window.location.reload()}
+                      className="w-full py-1.5 px-3 bg-zinc-800 hover:bg-zinc-700 text-zinc-200 rounded-lg text-[11px] font-medium transition-colors text-center"
+                    >
+                      Recharger la page après autorisation
+                    </button>
                   </div>
                 )}
 
@@ -1503,7 +1519,7 @@ export default function LiveRoom() {
           </div>
 
           {/* ─── TIKTOK / YOUTUBE LIVE MOBILE CHAT STREAM (md:hidden) ─── */}
-          {(localStream || remoteStream || isScreenSharing) && (
+          {(localStream || remoteStream || isScreenSharing) && !isChatOpen && !showParticipantsTab && (
             <>
               <div
                 ref={mobileScrollContainerRef}
@@ -1569,7 +1585,10 @@ export default function LiveRoom() {
             {/* Input Chat Actif Toujou Disponib san modal */}
             <div className="flex items-center gap-2 w-full">
               <form
-                onSubmit={handleSendMessage}
+                onSubmit={(e) => {
+                  handleSendMessage(e)
+                  setIsChatOpen(true)
+                }}
                 className="flex-1 relative flex items-center min-w-0"
               >
                 <input
@@ -1577,13 +1596,17 @@ export default function LiveRoom() {
                   value={newMessage}
                   maxLength={200}
                   onChange={(e) => setNewMessage(e.target.value)}
-                  placeholder={isReallyHost ? "Commenter en tant qu'hôte..." : "Commenter en direct..."}
-                  className="w-full pl-3.5 pr-9 py-2 bg-zinc-900/90 border border-zinc-700/80 rounded-full text-white placeholder-zinc-400 text-xs focus:outline-none focus:border-blue-500 shadow-inner"
+                  onFocus={() => {
+                    setIsChatOpen(true)
+                    setShowParticipantsTab(false)
+                  }}
+                  placeholder={isReallyHost ? "Commenter en tant qu'hôte..." : "Discussion en direct..."}
+                  className="w-full pl-3.5 pr-9 py-2 bg-zinc-900/90 border border-zinc-700/80 rounded-full text-white placeholder-zinc-400 text-xs focus:outline-none focus:border-zinc-500 shadow-inner"
                 />
                 <button
                   type="submit"
                   disabled={!newMessage.trim()}
-                  className="absolute right-1 top-1/2 -translate-y-1/2 p-1.5 rounded-full bg-blue-600 disabled:opacity-20 text-white transition-opacity"
+                  className="absolute right-1 top-1/2 -translate-y-1/2 p-1.5 rounded-full bg-[#FF6B00] disabled:opacity-20 text-white transition-opacity"
                   title="Envoyer"
                 >
                   <Send size={13} />
@@ -1884,10 +1907,10 @@ export default function LiveRoom() {
               isPopoutMode
                 ? `w-full h-full flex-1 ${resolvedTheme === 'dark' ? 'bg-[#0f0f0f]' : 'bg-gray-900'} flex flex-col`
                 : isChatOverlayMode && !showParticipantsTab
-                ? 'hidden md:flex fixed bottom-16 right-6 w-[360px] h-[55vh] z-40 bg-zinc-950/70 backdrop-blur-md rounded-2xl border border-zinc-700/60 shadow-2xl flex-col overflow-hidden'
-                : `hidden md:flex max-lg:fixed max-lg:top-14 max-lg:bottom-20 max-lg:right-3 max-lg:w-[350px] max-lg:z-40 max-lg:rounded-2xl max-lg:shadow-2xl max-lg:border lg:w-[360px] xl:w-[380px] ${
+                ? 'fixed bottom-16 right-3 md:right-6 w-[calc(100vw-24px)] md:w-[360px] h-[55vh] z-40 bg-zinc-950/95 backdrop-blur-md rounded-2xl border border-zinc-700/60 shadow-2xl flex flex-col overflow-hidden'
+                : `fixed md:relative inset-x-0 bottom-0 top-[35vh] md:top-auto z-50 md:z-auto w-full md:w-[360px] xl:w-[380px] rounded-t-3xl md:rounded-none shadow-2xl md:shadow-none border-t md:border-t-0 md:border-l ${
                     resolvedTheme === 'dark' ? 'bg-[#0f0f0f] border-zinc-800' : 'bg-gray-900 border-gray-700'
-                  } border-l flex flex-col`
+                  } flex flex-col`
             }
           >
             <div className="flex items-center justify-between border-b border-white/10 p-2.5">
@@ -1897,11 +1920,11 @@ export default function LiveRoom() {
                   setShowParticipantsTab(false)
                 }}
                 className={`flex-1 py-2 text-xs font-bold rounded-xl flex items-center justify-center gap-1.5 transition-colors ${
-                  isChatOpen && !showParticipantsTab ? 'bg-blue-600 text-white shadow-md' : 'text-zinc-400 hover:text-white'
+                  isChatOpen && !showParticipantsTab ? 'bg-[#FF6B00] text-white shadow-md' : 'text-zinc-400 hover:text-white'
                 }`}
               >
-                <MessageSquare size={14} />
-                {t('pro.live.liveChat', 'Chat Live')}
+                <MessageSquare size={14} className={isChatOpen && !showParticipantsTab ? 'text-white' : 'text-[#FF6B00]'} />
+                {t('pro.live.liveChat', 'Discussion en direct')}
               </button>
 
               <button
@@ -1922,9 +1945,10 @@ export default function LiveRoom() {
                   setIsChatOpen(false)
                   setShowParticipantsTab(false)
                 }}
-                className="p-2 text-zinc-400 hover:text-white md:hidden"
+                className="p-2 text-zinc-400 hover:text-white transition-colors"
+                title="Fermer"
               >
-                <X size={16} />
+                <X size={18} />
               </button>
             </div>
 
