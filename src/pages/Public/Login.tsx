@@ -19,7 +19,8 @@ import {
   Laptop
 } from 'lucide-react'
 import { SocialButtons } from '../../components/auth/SocialButtons'
-import { SocialCompleteModal, type SocialUserData, type CompleteProfileData } from '../../components/auth/SocialCompleteModal'
+import { SocialCompleteModal } from '../../components/auth/SocialCompleteModal'
+import { useGoogleAuth } from '../../hooks/useGoogleAuth'
 
 type LoginMode = 'email' | 'forgot-password' | 'reset-sent' | 'recover-email'
 
@@ -102,35 +103,17 @@ export const Login = (): JSX.Element => {
   const [resendingOtp, setResendingOtp] = useState(false)
   const [resendSuccessMsg, setResendSuccessMsg] = useState<string | null>(null)
 
-  // Finalisation directe Google
-  const [socialUser, setSocialUser] = useState<SocialUserData | null>(null)
-  const [showSocialModal, setShowSocialModal] = useState(false)
-
-  const handleSocialComplete = async (profileData: CompleteProfileData) => {
-    if (!socialUser) return { success: false, error: 'Données utilisateur manquantes' }
-    
-    // Si c'est Google, finaliser via loginWithGoogle avec vérification cryptographique
-    if (socialUser.provider === 'google' && socialUser.idToken) {
-      const authResult = await loginWithGoogle({
-        access_token: socialUser.idToken,
-        id_token: socialUser.idToken,
-        birth_date: profileData.birthDate,
-        gender: profileData.gender,
-        profession: profileData.profession,
-        specialty: profileData.specialty
-      })
-
-      if (authResult.success) {
-        setShowSocialModal(false)
-        navigate('/pro')
-        return { success: true }
-      } else {
-        return { success: false, error: authResult.error || "Erreur lors de la finalisation" }
-      }
-    }
-
-    return { success: false, error: "Fournisseur social non reconnu" }
-  }
+  // Authentification Google centralisée (Zéro duplication, gestion automatique nouveau profil)
+  const {
+    socialUser,
+    showSocialModal,
+    setShowSocialModal,
+    isGoogleLoading,
+    triggerGoogleLogin,
+    handleSocialComplete,
+  } = useGoogleAuth({
+    onError: (err) => setError(err),
+  })
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.name === 'username' ? e.target.value.trim() : e.target.value
@@ -336,70 +319,10 @@ export const Login = (): JSX.Element => {
       {/* Bouton de connexion Google */}
       <div className="mb-5">
         <SocialButtons
-          onSelectProvider={(provider) => {
-            if (provider === 'google') {
-              const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID || ''
-
-              // Essayer le TokenClient officiel Google (ouvre le vrai popup OAuth)
-              if (typeof window !== 'undefined' && (window as any).google?.accounts?.oauth2) {
-                try {
-                  const tokenClient = (window as any).google.accounts.oauth2.initTokenClient({
-                    client_id: googleClientId,
-                    scope: 'openid email profile',
-                    callback: async (tokenResponse: any) => {
-                      if (tokenResponse?.access_token) {
-                        try {
-                          const authResult = await loginWithGoogle({ access_token: tokenResponse.access_token })
-                          if (authResult.success) {
-                            navigate('/pro')
-                            return
-                          } else {
-                            setError(authResult.error || "Erreur d'authentification Google")
-                          }
-                        } catch (e) {
-                          console.error('Erreur authentification Google:', e)
-                        }
-                      }
-                    }
-                  })
-                  tokenClient.requestAccessToken({ prompt: 'select_account' })
-                  return
-                } catch (err) {
-                  console.error('Erreur TokenClient Google:', err)
-                }
-              }
-
-              // Fallback GIS One-Tap
-              if (typeof window !== 'undefined' && (window as any).google?.accounts?.id) {
-                try {
-                  (window as any).google.accounts.id.initialize({
-                    client_id: googleClientId,
-                    callback: async (response: any) => {
-                      if (response?.credential) {
-                        try {
-                          const authResult = await loginWithGoogle({ id_token: response.credential })
-                          if (authResult.success) {
-                            navigate('/pro')
-                            return
-                          } else {
-                            setError(authResult.error || "Erreur d'authentification Google")
-                          }
-                        } catch (e) {
-                          console.error('Erreur GIS Google:', e)
-                        }
-                      }
-                    }
-                  });
-                  (window as any).google.accounts.id.prompt()
-                  return
-                } catch (e) {
-                  console.error('Erreur GIS:', e)
-                }
-              }
-            }
-          }}
+          onSelectProvider={() => triggerGoogleLogin()}
+          isLoading={isGoogleLoading}
           isDark={resolvedTheme === 'dark'}
-          disabled={loading}
+          disabled={loading || isGoogleLoading}
         />
         <div className="relative my-4">
           <div className="absolute inset-0 flex items-center">

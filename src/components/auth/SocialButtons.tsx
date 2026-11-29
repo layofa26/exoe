@@ -3,6 +3,7 @@ import React from 'react'
 interface SocialButtonsProps {
   onSelectProvider: (provider: 'google') => void
   disabled?: boolean
+  isLoading?: boolean
   isDark?: boolean
 }
 
@@ -18,6 +19,7 @@ export const GoogleIcon = ({ className = "w-5 h-5" }: { className?: string }) =>
 export const SocialButtons: React.FC<SocialButtonsProps> = ({
   onSelectProvider,
   disabled = false,
+  isLoading = false,
   isDark = true
 }) => {
   return (
@@ -25,16 +27,20 @@ export const SocialButtons: React.FC<SocialButtonsProps> = ({
       {/* Bouton Google */}
       <button
         type="button"
-        disabled={disabled}
+        disabled={disabled || isLoading}
         onClick={() => onSelectProvider('google')}
-        className={`w-full py-2.5 px-4 rounded-xl border font-semibold text-xs sm:text-sm flex items-center justify-center gap-3 transition-all active:scale-[0.99] disabled:opacity-50 cursor-pointer shadow-sm ${
+        className={`w-full py-2.5 px-4 rounded-xl border font-semibold text-xs sm:text-sm flex items-center justify-center gap-3 transition-all active:scale-[0.99] disabled:opacity-60 cursor-pointer shadow-sm ${
           isDark
             ? 'bg-zinc-800/90 hover:bg-zinc-750 border-zinc-700 text-zinc-100 hover:border-zinc-600'
             : 'bg-white hover:bg-slate-50 border-slate-300 text-slate-800 hover:border-slate-400'
         }`}
       >
-        <GoogleIcon />
-        <span>Continuer avec Google</span>
+        {isLoading ? (
+          <div className="w-5 h-5 border-2 border-current border-t-transparent rounded-full animate-spin flex-shrink-0" />
+        ) : (
+          <GoogleIcon />
+        )}
+        <span>{isLoading ? 'Connexion en cours...' : 'Continuer avec Google'}</span>
       </button>
     </div>
   )
