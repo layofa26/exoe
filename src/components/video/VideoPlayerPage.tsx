@@ -94,6 +94,25 @@ export function VideoPlayerPage({ video, related, onBack, onSelect }: VideoPlaye
   const [mobileDescOpen, setMobileDescOpen] = useState(false);
   const [desktopChatOpen, setDesktopChatOpen] = useState(true);
   const [mobileLiveChatOpen, setMobileLiveChatOpen] = useState(false);
+
+  // Bloquer le défilement vers les vidéos en dessous lorsque les panneaux Description / Commentaires / Chat sont ouverts sur mobile
+  useEffect(() => {
+    const isPanelOpen = isTabletOrBelow && (mobileDescOpen || mobileCommentsOpen || mobileLiveChatOpen);
+    if (isPanelOpen) {
+      document.body.style.overflow = 'hidden';
+      if (pageRef.current) pageRef.current.style.overflow = 'hidden';
+      if (scrollRef.current) scrollRef.current.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+      if (pageRef.current) pageRef.current.style.overflow = '';
+      if (scrollRef.current) scrollRef.current.style.overflow = '';
+    }
+    return () => {
+      document.body.style.overflow = '';
+      if (pageRef.current) pageRef.current.style.overflow = '';
+      if (scrollRef.current) scrollRef.current.style.overflow = '';
+    };
+  }, [isTabletOrBelow, mobileDescOpen, mobileCommentsOpen, mobileLiveChatOpen]);
   
   // États commentaires
   const [mobileCommentsOpen, setMobileCommentsOpen] = useState(false);
@@ -1463,9 +1482,6 @@ export function VideoPlayerPage({ video, related, onBack, onSelect }: VideoPlaye
                             <h4 className={`font-semibold text-xs sm:text-sm line-clamp-2 leading-snug mb-0.5 ${isDark ? 'text-white' : 'text-gray-900'}`}>
                               {rv.title}
                             </h4>
-                            <p className={`text-[11px] truncate ${isDark ? 'text-zinc-400' : 'text-gray-600'}`}>
-                              @{cleanUsername(rv.author?.username || rv.author?.name)}
-                            </p>
                             <p className={`text-[10px] ${isDark ? 'text-zinc-500' : 'text-gray-400'}`}>
                               {rv.isLive ? (
                                 <span className="text-red-500 font-semibold">{fmtNum(rv.views || 0)} spectateurs • En direct</span>
@@ -1638,9 +1654,6 @@ export function VideoPlayerPage({ video, related, onBack, onSelect }: VideoPlaye
                             <h4 className={`font-semibold text-xs line-clamp-2 leading-snug mb-0.5 ${isDark ? 'text-zinc-200' : 'text-gray-900'}`}>
                               {rv.title}
                             </h4>
-                            <p className={`text-[10px] truncate ${isDark ? 'text-zinc-400' : 'text-gray-500'}`}>
-                              @{cleanUsername(rv.author?.username || rv.author?.name)}
-                            </p>
                             <p className={`text-[10px] ${isDark ? 'text-zinc-500' : 'text-gray-400'}`}>
                               {rv.isLive ? (
                                 <span className="text-red-500 font-semibold">{fmtNum(rv.views || 0)} spectateurs • En direct</span>

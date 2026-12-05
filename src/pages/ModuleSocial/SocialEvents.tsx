@@ -176,10 +176,10 @@ export const SocialEvents = (): JSX.Element => {
             return
           }
         }
-        setEvents(AUTHENTIC_INSTITUTIONAL_EVENTS)
+        setEvents([])
       } catch (error) {
-        console.warn('Fallback to baseline institutional events:', error)
-        setEvents(AUTHENTIC_INSTITUTIONAL_EVENTS)
+        console.warn('Erreur chargement événements:', error)
+        setEvents([])
       } finally {
         setLoading(false)
       }

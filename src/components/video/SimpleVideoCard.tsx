@@ -43,7 +43,11 @@ export function SimpleVideoCard({ video, onClick, onDelete, autoplay = false }: 
 
     const nav = typeof navigator !== 'undefined' ? (navigator as any) : null
     const connection = nav?.connection || nav?.mozConnection || nav?.webkitConnection
-    const isCellular = connection && (connection.type === 'cellular' || connection.effectiveType === '2g' || connection.effectiveType === '3g' || connection.saveData)
+    const isWifi = connection?.type === 'wifi' || connection?.type === 'ethernet'
+    const isMobileDevice = typeof navigator !== 'undefined' && /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)
+    const isCellular = connection
+      ? (connection.type === 'cellular' || (!isWifi && isMobileDevice) || connection.effectiveType === '2g' || connection.effectiveType === '3g' || connection.saveData)
+      : isMobileDevice
     const isRestrictedByNetwork = networkMode === 'wifi_only' && isCellular
 
     if (dataSaver || isRestrictedByNetwork) {

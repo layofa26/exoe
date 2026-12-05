@@ -207,6 +207,7 @@ export const Subscriptions = (): JSX.Element => {
   const [selectedCreatorId, setSelectedCreatorId] = useState<string | 'all'>('all')
   const [selectedCategory, setSelectedCategory] = useState<string>('Tous')
   const [searchQuery, setSearchQuery] = useState('')
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false)
   const [toast, setToast] = useState('')
   const [actionLoading, setActionLoading] = useState<string | null>(null)
 
@@ -613,9 +614,52 @@ export const Subscriptions = (): JSX.Element => {
               </div>
             </div>
 
-            {/* Droite: Recherche intégrée élégante avec bouton clear */}
-            <div className="flex items-center gap-2 w-full sm:w-auto">
-              <div className={`flex items-center gap-2 px-3.5 py-2 rounded-xl border w-full sm:w-80 md:w-96 lg:w-[380px] xl:w-[460px] 2xl:w-[500px] transition-all ${
+            {/* Droite: Recherche intégrée (Icône seule sur mobile, barre complète sur desktop) */}
+            <div className="flex items-center justify-end gap-2 w-auto">
+              {/* Mobile: Icône de recherche compacte */}
+              {!mobileSearchOpen ? (
+                <button
+                  type="button"
+                  onClick={() => setMobileSearchOpen(true)}
+                  className={`sm:hidden p-2 rounded-xl border transition-colors ${
+                    isDark
+                      ? 'bg-zinc-900/80 border-zinc-800 text-zinc-300 hover:text-white'
+                      : 'bg-slate-100 border-slate-200 text-slate-700 hover:bg-slate-200'
+                  }`}
+                  title="Rechercher"
+                >
+                  <Search size={18} />
+                </button>
+              ) : (
+                <div className={`sm:hidden flex items-center gap-2 px-3 py-1.5 rounded-xl border w-48 transition-all ${
+                  isDark
+                    ? 'bg-zinc-900/80 border-zinc-800 text-white focus-within:border-[#FF6B00]/70'
+                    : 'bg-slate-100/90 border-slate-200 text-slate-900 focus-within:border-[#FF6B00]/70 focus-within:bg-white'
+                }`}>
+                  <Search size={14} className={isDark ? 'text-zinc-400' : 'text-slate-500'} />
+                  <input
+                    type="text"
+                    autoFocus
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Rechercher..."
+                    className="flex-1 bg-transparent outline-none text-xs min-w-0 placeholder:text-zinc-500"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSearchQuery('')
+                      setMobileSearchOpen(false)
+                    }}
+                    className="p-0.5 hover:opacity-75"
+                  >
+                    <X size={14} className={isDark ? 'text-zinc-400' : 'text-slate-500'} />
+                  </button>
+                </div>
+              )}
+
+              {/* Desktop/Tablet: Barre de recherche complète */}
+              <div className={`hidden sm:flex items-center gap-2 px-3.5 py-2 rounded-xl border sm:w-80 md:w-96 lg:w-[380px] xl:w-[460px] 2xl:w-[500px] transition-all ${
                 isDark 
                   ? 'bg-zinc-900/80 border-zinc-800 text-white focus-within:border-[#FF6B00]/70 focus-within:ring-1 focus-within:ring-[#FF6B00]/30' 
                   : 'bg-slate-100/90 border-slate-200 text-slate-900 focus-within:border-[#FF6B00]/70 focus-within:ring-1 focus-within:ring-[#FF6B00]/30 focus-within:bg-white'

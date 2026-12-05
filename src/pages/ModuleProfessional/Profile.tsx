@@ -247,6 +247,20 @@ const Profile = () => {
 
     const mapped = mapBackendProfile(backendProfile)
     mapped.userId = backendProfile.user != null ? String(backendProfile.user) : undefined
+    try {
+      const cachedAvatar = localStorage.getItem('exile_cached_avatar')
+      const cachedBanner = localStorage.getItem('exile_cached_banner')
+      if (!mapped.avatarUrl && !mapped.photo_url && cachedAvatar) {
+        mapped.avatarUrl = cachedAvatar
+        mapped.photo = cachedAvatar
+        mapped.photo_url = cachedAvatar
+      }
+      if (!mapped.bannerUrl && !mapped.banner && cachedBanner) {
+        mapped.bannerUrl = cachedBanner
+        mapped.banner = cachedBanner
+        mapped.banner_url = cachedBanner
+      }
+    } catch {}
     setProfile(mapped)
 
     syncStoredProfile(backendProfile)
@@ -571,6 +585,7 @@ const Profile = () => {
       setImageCacheBuster(Date.now())
 
       // 2. Diffuser l'événement pour mettre à jour le Header et le reste du site immédiatement
+      try { localStorage.setItem('exile_cached_avatar', previewUrl) } catch {}
       window.dispatchEvent(new CustomEvent('exile_profile_updated', { detail: { avatarUrl: previewUrl } }))
 
       // 3. Sauvegarde sur le serveur en arrière-plan
@@ -589,8 +604,14 @@ const Profile = () => {
       if (updateResponse.ok) {
         const updatedData = await updateResponse.json()
         const mapped = mapBackendProfile(updatedData)
-        setProfile(mapped)
         const finalUrl = mapped.avatarUrl || mapped.photo_url || previewUrl
+        if (!mapped.avatarUrl && !mapped.photo_url) {
+          mapped.avatarUrl = previewUrl
+          mapped.photo = previewUrl
+          mapped.photo_url = previewUrl
+        }
+        try { localStorage.setItem('exile_cached_avatar', finalUrl) } catch {}
+        setProfile(mapped)
         window.dispatchEvent(new CustomEvent('exile_profile_updated', { detail: { avatarUrl: finalUrl } }))
       }
     } catch (error) {
@@ -687,6 +708,7 @@ const Profile = () => {
       setShowBannerModal(false)
       setUploadedBanner('')
       setImageCacheBuster(Date.now())
+      try { localStorage.setItem('exile_cached_banner', previewUrl) } catch {}
 
       // 2. Sauvegarde sur le serveur en arrière-plan
       const response = await fetch(previewUrl)
@@ -704,6 +726,13 @@ const Profile = () => {
       if (updateResponse.ok) {
         const updatedData = await updateResponse.json()
         const mapped = mapBackendProfile(updatedData)
+        const finalBannerUrl = mapped.bannerUrl || mapped.banner || previewUrl
+        if (!mapped.bannerUrl && !mapped.banner) {
+          mapped.bannerUrl = previewUrl
+          mapped.banner = previewUrl
+          mapped.banner_url = previewUrl
+        }
+        try { localStorage.setItem('exile_cached_banner', finalBannerUrl) } catch {}
         setProfile(mapped)
       }
     } catch (error) {
@@ -871,7 +900,7 @@ const Profile = () => {
       </div>
 
       {/* Main Content */}
-      <div className="pt-16 sm:pt-20 px-3 sm:px-4 lg:px-6 lg:px-8 max-w-7xl mx-auto space-y-4 sm:space-y-6">
+      <div className="pt-16 sm:pt-20 px-0 sm:px-4 lg:px-6 lg:px-8 max-w-7xl mx-auto space-y-4 sm:space-y-6">
         {/* Loading State */}
         {loading && (
           <div className="space-y-4 sm:space-y-6">
@@ -916,7 +945,7 @@ const Profile = () => {
             {/* Profile Header - Pro Responsive layout (Mobile, Tablet, Desktop) */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6">
               {/* Left column - Profile info */}
-              <div className={`lg:col-span-4 xl:col-span-4 ${resolvedTheme === 'dark' ? 'bg-zinc-800/95 border-zinc-700' : 'bg-white border-gray-200'} border rounded-2xl p-0 sm:p-4 md:p-5 shadow-sm overflow-hidden`}>
+              <div className={`lg:col-span-4 xl:col-span-4 ${resolvedTheme === 'dark' ? 'bg-zinc-800/95 border-zinc-700' : 'bg-white border-gray-200'} border-0 sm:border rounded-none sm:rounded-2xl p-0 sm:p-4 md:p-5 shadow-sm overflow-hidden`}>
                 {/* Banner Section - Pleine largeur sur mobile */}
                 <div className="relative group mb-3 sm:mb-4 w-full">
                   {(() => {

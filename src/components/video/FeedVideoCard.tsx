@@ -454,7 +454,11 @@ export const FeedVideoCard: React.FC<FeedVideoCardProps> = ({
         // Détection de connexion cellulaire / économiseur de données natif
         const nav = typeof navigator !== 'undefined' ? (navigator as any) : null
         const connection = nav?.connection || nav?.mozConnection || nav?.webkitConnection
-        const isCellular = connection && (connection.type === 'cellular' || connection.effectiveType === '2g' || connection.effectiveType === '3g' || connection.saveData)
+        const isWifi = connection?.type === 'wifi' || connection?.type === 'ethernet'
+        const isMobileDevice = typeof navigator !== 'undefined' && /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)
+        const isCellular = connection
+          ? (connection.type === 'cellular' || (!isWifi && isMobileDevice) || connection.effectiveType === '2g' || connection.effectiveType === '3g' || connection.saveData)
+          : isMobileDevice
         const isRestrictedByNetwork = networkMode === 'wifi_only' && isCellular
 
         // Si l'économiseur de données ou la restriction Wi-Fi bloque l'autoplay
@@ -744,7 +748,7 @@ export const FeedVideoCard: React.FC<FeedVideoCardProps> = ({
           className="flex-1 min-w-0 cursor-pointer flex flex-col gap-0.5"
           onClick={handleVideoClick}
         >
-          {/* Ligne 1 : @username + • + Profession Animée */}
+          {/* Ligne 1 : Profession Animée */}
           <div
             className="flex items-center gap-1.5 min-w-0"
             onClick={(e) => {
@@ -752,10 +756,6 @@ export const FeedVideoCard: React.FC<FeedVideoCardProps> = ({
               onProfileClick?.(video.author.id)
             }}
           >
-            <span className={`font-bold text-[12px] truncate ${isDark ? 'text-zinc-100 hover:text-[#FF6B00]' : 'text-slate-900 hover:text-[#FF6B00]'}`}>
-              {displayUsername}
-            </span>
-            <span className="text-zinc-500 text-[10px]">•</span>
             <AnimatedProfession profession={profession} />
           </div>
 

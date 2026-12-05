@@ -37,7 +37,7 @@ export const NatcashModal: React.FC<NatcashModalProps> = ({
   const [copiedField, setCopiedField] = useState<string | null>(null);
 
   // Configuration (Placeholder konfigirab pa env oswa default)
-  const natcashNumber = import.meta.env.VITE_NATCASH_MERCHANT_NUMBER || '+509 3X XX XX XX';
+  const natcashNumber = import.meta.env.VITE_NATCASH_MERCHANT_NUMBER || '+509 5509-5306';
   const recipientName = 'EXILE PLATEFORME';
 
   if (!isOpen) return null;

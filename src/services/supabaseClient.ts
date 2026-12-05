@@ -20,6 +20,26 @@ export const getPublicVideoUrl = (path: string): string => {
   return data.publicUrl
 }
 
+export const listVideosFromSupabase = async () => {
+  try {
+    const { data, error } = await supabase.storage
+      .from(VIDEOS_BUCKET)
+      .list('', { limit: 100, sortBy: { column: 'created_at', order: 'desc' } })
+
+    if (error || !data) return []
+    return data
+      .filter((item) => item.name && !item.name.startsWith('.'))
+      .map((item) => ({
+        name: item.name,
+        url: getPublicVideoUrl(item.name),
+        createdAt: item.created_at,
+      }))
+  } catch (error) {
+    console.error('Supabase list error:', error)
+    return []
+  }
+}
+
 export const deleteVideoFromSupabase = async (path: string): Promise<boolean> => {
   try {
     const { error } = await supabase.storage
