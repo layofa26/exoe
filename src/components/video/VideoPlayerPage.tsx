@@ -94,6 +94,9 @@ export function VideoPlayerPage({ video, related, onBack, onSelect }: VideoPlaye
   const [mobileDescOpen, setMobileDescOpen] = useState(false);
   const [desktopChatOpen, setDesktopChatOpen] = useState(true);
   const [mobileLiveChatOpen, setMobileLiveChatOpen] = useState(false);
+  
+  // États commentaires
+  const [mobileCommentsOpen, setMobileCommentsOpen] = useState(false);
 
   // Bloquer le défilement vers les vidéos en dessous lorsque les panneaux Description / Commentaires / Chat sont ouverts sur mobile
   useEffect(() => {
@@ -113,9 +116,6 @@ export function VideoPlayerPage({ video, related, onBack, onSelect }: VideoPlaye
       if (scrollRef.current) scrollRef.current.style.overflow = '';
     };
   }, [isTabletOrBelow, mobileDescOpen, mobileCommentsOpen, mobileLiveChatOpen]);
-  
-  // États commentaires
-  const [mobileCommentsOpen, setMobileCommentsOpen] = useState(false);
   const [commentInput, setCommentInput] = useState('');
   const [comments, setComments] = useState<Comment[]>(video.comments || []);
   const [colorIdx, setColorIdx] = useState(0);

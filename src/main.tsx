@@ -7,6 +7,16 @@ import { NotificationProvider } from './contexts/NotificationContext'
 import './i18n'
 import './index.css'
 
+// Désactiver les sorties console (local & production)
+if (typeof window !== 'undefined') {
+  const noop = () => {}
+  console.log = noop
+  console.info = noop
+  console.debug = noop
+  console.warn = noop
+  console.error = noop
+}
+
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <BrowserRouter 
